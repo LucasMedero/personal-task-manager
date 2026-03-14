@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow | Personal Task Manager</title>
+    <link rel="stylesheet" href="style.css">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    
+    <div class="app-container">
+        
+        <header class="app-header">
+            <div class="header-content">
+                <h1 class="app-title">
+                    <i class="fas fa-tasks"></i>
+                    TaskFlow
+                </h1>
+                <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">
+                    <i class="fas fa-moon"></i>
+                    <span class="toggle-text">Dark Mode</span>
+                </button>
+            </div>
+        </header>
+
+        
+        <main class="app-main">
+            
+            <section class="task-input-section">
+                <form id="task-form" class="task-form">
+                    <div class="form-group">
+                        <label for="task-title-input" class="sr-only">Task Title</label>
+                        <input 
+                            type="text" 
+                            id="task-title-input" 
+                            class="task-title-input" 
+                            placeholder="What needs to be done?" 
+                            required
+                        >
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="task-description-input" class="sr-only">Task Description</label>
+                        <textarea 
+                            id="task-description-input" 
+                            class="task-description-input" 
+                            placeholder="Add details (optional)"
+                            rows="2"
+                        ></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group category-group">
+                            <label for="task-category-select" class="sr-only">Task Category</label>
+                            <select id="task-category-select" class="task-category-select">
+                                <option value="personal">Personal</option>
+                                <option value="work">Work</option>
+                                <option value="shopping">Shopping</option>
+                                <option value="health">Health</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" id="add-task-button" class="add-task-button">
+                            <i class="fas fa-plus"></i>
+                            Add Task
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            
+            <section class="task-controls-section">
+                <div class="controls-container">
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="personal">Personal</button>
+                        <button class="filter-btn" data-filter="work">Work</button>
+                        <button class="filter-btn" data-filter="shopping">Shopping</button>
+                        <button class="filter-btn" data-filter="completed">Completed</button>
+                    </div>
+                    
+                    <div class="search-container">
+                        <label for="task-search" class="sr-only">Search Tasks</label>
+                        <input 
+                            type="text" 
+                            id="task-search" 
+                            class="task-search" 
+                            placeholder="Search tasks..."
+                        >
+                        <i class="fas fa-search search-icon"></i>
+                    </div>
+                </div>
+            </section>
+
+           
+            <section class="task-list-section">
+                <div class="task-stats">
+                    <span id="task-count" class="task-count">0 tasks</span>
+                    <span id="completed-count" class="completed-count">0 completed</span>
+                </div>
+                
+                <div id="task-list" class="task-list">
+                    
+                    <div class="empty-state">
+                        <i class="fas fa-clipboard-list"></i>
+                        <h3>No tasks yet</h3>
+                        <p>Add a task above to get started!</p>
+                    </div>
+                    
+                </div>
+            </section>
+        </main>
+    </div>
+
+    
+    <div id="edit-modal" class="modal" aria-hidden="true">
+        <div class="modal-overlay" id="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Task</h2>
+                <button id="close-modal" class="close-modal" aria-label="Close modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="edit-task-form" class="edit-task-form">
+                <div class="form-group">
+                    <label for="edit-task-title">Title</label>
+                    <input 
+                        type="text" 
+                        id="edit-task-title" 
+                        class="edit-task-title" 
+                        required
+                    >
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-task-description">Description</label>
+                    <textarea 
+                        id="edit-task-description" 
+                        class="edit-task-description" 
+                        rows="3"
+                    ></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-task-category">Category</label>
+                    <select id="edit-task-category" class="edit-task-category">
+                        <option value="personal">Personal</option>
+                        <option value="work">Work</option>
+                        <option value="shopping">Shopping</option>
+                        <option value="health">Health</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" id="cancel-edit" class="cancel-btn">Cancel</button>
+                    <button type="submit" class="save-btn">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    
+    <div id="delete-modal" class="modal" aria-hidden="true">
+        <div class="modal-overlay" id="delete-modal-overlay"></div>
+        <div class="modal-content delete-modal-content">
+            <div class="modal-header">
+                <h2>Delete Task</h2>
+                <button id="close-delete-modal" class="close-modal" aria-label="Close modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="delete-confirmation">
+                <p>Are you sure you want to delete this task? This action cannot be undone.</p>
+                <div class="form-actions">
+                    <button type="button" id="cancel-delete" class="cancel-btn">Cancel</button>
+                    <button type="button" id="confirm-delete" class="delete-btn">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
